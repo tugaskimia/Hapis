@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Art of Scent: Colloid Lab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #0f172a;
+            --primary-blue: #1e3a8a;
+            --accent-gold: #fbbf24;
+            --glass-bg: rgba(30, 58, 138, 0.3);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #3b82f6 100%);
+            color: #fff;
+            overflow-x: hidden;
+        }
+        .font-display { font-family: 'Playfair Display', serif; }
+        
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Custom Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 3px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: var(--accent-gold);
+            margin-top: -7px;
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--accent-gold);
+        }
+
+        /* Bottle Animation */
+        .bottle-liquid {
+            transition: height 0.5s ease, background-color 0.5s ease;
+        }
+        
+        /* Animations */
+        @keyframes shake {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(5deg); }
+            50% { transform: rotate(0deg); }
+            75% { transform: rotate(-5deg); }
+            100% { transform: rotate(0deg); }
+        }
+        .shake { animation: shake 0.5s ease-in-out; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeInUp 0.6s ease forwards; }
+        .delay-1 { animation-delay: 0.1s; opacity: 0; }
+        .delay-2 { animation-delay: 0.3s; opacity: 0; }
+
+        /* Card Selectors */
+        .select-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .select-card:hover { border-color: rgba(255,255,255,0.3); transform: translateY(-2px); }
+        .select-card.active { border-color: var(--accent-gold); background: rgba(251, 191, 36, 0.1); }
+
+        /* Tyndall Beam */
+        .tyndall-beam {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: rgba(255, 255, 0, 0.8);
+            top: 50%;
+            transform: rotate(-15deg);
+            box-shadow: 0 0 8px yellow;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        .beam-active { opacity: 1; }
+        
+        /* Tip Box */
+        .tip-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 3px solid var(--accent-gold);
+            padding: 8px 12px;
+            font-size: 0.75rem;
+            color: #cbd5e1;
+            margin-top: 1rem;
+            border-radius: 0 8px 8px 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="py-6 px-4 text-center relative">
+        <h1 class="font-display text-4xl md:text-5xl font-bold tracking-wide text-white drop-shadow-lg">
+            The Art of Scent
+        </h1>
+        <p class="text-blue-200 mt-2 text-sm tracking-[0.3em] uppercase">Colloid Lab Experience</p>
+        
+        <!-- Identity Box -->
+        <div class="absolute top-4 right-4 bg-white/10 backdrop-blur-md px-4 py-2 rounded-lg border border-white/20 text-xs text-right shadow-lg">
+            <p class="text-blue-200">Dibuat oleh:</p>
+            <p class="font-bold text-white">[ m ridho hafiezh pratama]</p>
+            <p class="text-blue-300">Kelas: [XI-5]</p>
+        </div>
+    </header>
+
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-4xl space-y-8">
+
+        <!-- Feature 1: Scent Mixer + Edu Emulsifier -->
+        <section class="glass-panel p-6 md:p-8">
+            <div class="flex items-center gap-3 mb-6 border-b border-white/10 pb-4">
+                <span class="text-3xl">⚗️</span>
+                <div>
+                    <h2 class="font-display text-2xl font-bold">Scent Mixer Simulation</h2>
+                    <p class="text-blue-200 text-sm">Racik parfum virtual dan pelajari stabilitas koloid.</p>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="space-y-5">
+                    <div>
+                        <div class="flex justify-between mb-2 text-sm">
+                            <span class="font-semibold text-yellow-300">💧 Bibit Wangi (Minyak)</span>
+                            <span id="valOil">20</span>%
+                        </div>
+                        <input type="range" id="sliderOil" min="0" max="100" value="20" class="w-full" oninput="updateMixture()">
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-2 text-sm">
+                            <span class="font-semibold text-blue-300">🧪 Alkohol (Pelarut)</span>
+                            <span id="valAlcohol">70</span>%
+                        </div>
+                        <input type="range" id="sliderAlcohol" min="0" max="100" value="70" class="w-full" oninput="updateMixture()">
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-2 text-sm">
+                            <span class="font-semibold text-cyan-300">🌊 Air</span>
+                            <span id="valWater">10</span>%
+                        </div>
+                        <input type="range" id="sliderWater" min="0" max="100" value="10" class="w-full" oninput="updateMixture()">
+                    </div>
+
+                    <button onclick="mixPerfume()" class="w-full bg-gradient-to-r from-yellow-400 to-amber-500 text-blue-900 font-bold py-3 rounded-xl shadow-lg hover:shadow-yellow-400/30 transition-all transform hover:scale-105">
+                        RACIK PARFUM
+                    </button>
+
+                    <!-- Edu Box: Emulsifier -->
+                    <div class="tip-box fade-in">
+                        <strong>🧠 Tahukah Kamu?</strong><br>
+                        Alkohol di sini bukan cuma pelarut, tapi berfungsi sebagai <em>Emulgator</em>. Ia menjembatani minyak dan air agar tidak pisah (emulsi stabil)!
+                    </div>
+                </div>
+
+                <div class="flex justify-center items-center">
+                    <div class="relative w-40 h-64 bg-gray-800/50 rounded-t-full rounded-b-lg border-4 border-gray-700 shadow-inner overflow-hidden flex flex-col justify-end">
+                        <div id="liquidVisual" class="bottle-liquid w-full" style="height: 80%; background: linear-gradient(to top, #3b82f6, #93c5fd);"></div>
+                        <div class="absolute bottom-2 left-2 w-2 h-2 bg-white rounded-full opacity-50 animate-ping"></div>
+                        <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 w-10 h-8 bg-gray-800 rounded-t-lg border-2 border-gray-700"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="mixResult" class="mt-4 text-center text-sm h-6"></div>
+        </section>
+
+        <!-- Feature 2: Tyndall Effect Simulator -->
+        <section class="glass-panel p-6 md:p-8">
+            <div class="flex items-center gap-3 mb-6 border-b border-white/10 pb-4">
+                <span class="text-3xl">🔦</span>
+                <div>
+                    <h2 class="font-display text-2xl font-bold">Tyndall Effect Simulator</h2>
+                    <p class="text-blue-200 text-sm">Lihat bagaimana cahaya berinteraksi dengan partikel parfum.</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row items-center gap-6">
+                <div class="flex-1 relative w-full h-48 bg-black/40 rounded-xl border border-gray-700 overflow-hidden flex items-center justify-center" id="tyndallBox">
+                    <!-- Visual Bottle in Dark -->
+                    <div class="relative w-24 h-40 bg-blue-900/30 rounded-t-full rounded-b-lg border border-gray-600 z-10">
+                        <div class="absolute inset-2 bg-blue-500/20 rounded-b-lg"></div>
+                    </div>
+                    <!-- Beam -->
+                    <div class="tyndall-beam" id="beamLine"></div>
+                </div>
+                <div class="flex-1 space-y-4 text-center md:text-left">
+                    <button onclick="toggleFlashlight()" class="btn-control w-full bg-gray-800 hover:bg-gray-700" id="flashBtn">
+                        Nyalakan Senter
+                    </button>
+                    <div id="tyndallText" class="text-sm text-blue-200 fade-in">
+                        Klik tombol untuk menyinari parfum dalam ruangan gelap.
+                    </div>
+                    <!-- Edu Box: Tyndall -->
+                    <div class="tip-box fade-in">
+                        <strong>💡 Fenomena Tyndall:</strong><br>
+                        Partikel koloid dalam parfum menghamburkan cahaya. Itu sebabnya jejak cahaya terlihat "menerawang" saat disinari senter!
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feature 3: Scent Long-Lasting Checker -->
+        <section class="glass-panel p-6 md:p-8">
+            <div class="flex items-center gap-3 mb-6 border-b border-white/10 pb-4">
+                <span class="text-3xl">⏳</span>
+                <div>
+                    <h2 class="font-display text-2xl font-bold">Scent Long-Lasting Checker</h2>
+                    <p class="text-blue-200 text-sm">Cek berapa lama wangiumu bertahan berdasarkan jenis kulit.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 mb-6">
+                <div class="select-card p-4 rounded-xl bg-white/5 text-center" onclick="checkSkin('kering')">
+                    <span class="text-2xl">🏜️</span>
+                    <p class="mt-2 text-sm font-semibold">Kering</p>
+                </div>
+                <div class="select-card p-4 rounded-xl bg-white/5 text-center" onclick="checkSkin('berminyak')">
+                    <span class="text-2xl">🛢️</span>
+                    <p class="mt-2 text-sm font-semibold">Berminyak</p>
+                </div>
+                <div class="select-card p-4 rounded-xl bg-white/5 text-center" onclick="checkSkin('normal')">
+                    <span class="text-2xl">💧</span>
+                    <p class="mt-2 text-sm font-semibold">Normal</p>
+                </div>
+            </div>
+
+            <div id="skinResult" class="hidden fade-in bg-white/5 p-4 rounded-xl border border-white/10">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-bold">Estimasi Tahan:</span>
+                    <span id="skinDuration" class="text-yellow-400 font-bold">-</span>
+                </div>
+                <p id="skinTip" class="text-xs text-blue-200 mt-2">-</p>
+            </div>
+        </section>
+
+        <!-- Feature 4: Spray Distance Guide -->
+        <section class="glass-panel p-6 md:p-8">
+            <div class="flex items-center gap-3 mb-6 border-b border-white/10 pb-4">
+                <span class="text-3xl">🎯</span>
+                <div>
+                    <h2 class="font-display text-2xl font-bold">Spray Distance Guide</h2>
+                    <p class="text-blue-200 text-sm">Temukan jarak semprot ideal untuk aerosol parfum.</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4 mb-4">
+                <span class="text-xs w-16 text-right">0 cm</span>
+                <input type="range" id="distanceSlider" min="0" max="40" value="0" class="flex-1" oninput="updateDistance()">
+                <span class="text-xs w-16">40 cm</span>
+            </div>
+            
+            <div class="text-center mb-4">
+                <span class="text-3xl font-display font-bold" id="distVal">0</span>
+                <span class="text-sm">cm</span>
+            </div>
+
+            <div id="distResult" class="hidden fade-in text-center p-4 rounded-xl bg-white/5 border border-white/10">
+                <p id="distStatus" class="font-bold text-lg">-</p>
+                <p id="distDesc" class="text-xs text-blue-200 mt-2">-</p>
+            </div>
+        </section>
+
+        <!-- Feature 5: Storage Safety -->
+        <section class="glass-panel p-6 md:p-8">
+            <div class="flex items-center gap-3 mb-6 border-b border-white/10 pb-4">
+                <span class="text-3xl">🌡️</span>
+                <div>
+                    <h2 class="font-display text-2xl font-bold">Storage Safety</h2>
+                    <p class="text-blue-200 text-sm">Tempat simpan yang benar agar koloid parfum tidak rusak.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="select-card p-4 rounded-xl bg-white/5 flex flex-col items-center" onclick="checkStorage('mobil')">
+                    <span class="text-4xl mb-2">🚗</span>
+                    <p class="text-sm font-semibold">Dashboard Mobil</p>
+                </div>
+                <div class="select-card p-4 rounded-xl bg-white/5 flex flex-col items-center" onclick="checkStorage('kamar')">
+                    <span class="text-4xl mb-2">🛁</span>
+                    <p class="text-sm font-semibold">Kamar Mandi</p>
+                </div>
+                <div class="select-card p-4 rounded-xl bg-white/5 flex flex-col items-center" onclick="checkStorage('lemari')">
+                    <span class="text-4xl mb-2">🚪</span>
+                    <p class="text-sm font-semibold">Lemari Gelap</p>
+                </div>
+            </div>
+            <div id="storageResult" class="hidden fade-in mt-4 p-4 rounded-xl bg-red-900/30 border border-red-500/50 text-center">
+                <p id="storageWarning" class="text-sm">-</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-6 text-center border-t border-white/10 bg-black/20 mt-auto">
+        <div class="max-w-xl mx-auto px-4">
+            <p class="text-blue-200 text-sm mb-2">
+                <strong>Mengapa Parfum disebut Koloid?</strong><br>
+                Parfum adalah contoh koloid jenis emulsi (minyak dalam air/alkohol) dan aerosol saat disemprotkan. Keberhasilan pembuatannya bergantung pada stabilitas campuran ini.
+            </p>
+            <p class="text-gray-500 text-xs mt-4">Tanggal Pengumpulan: [Tanggal]</p>
+        </div>
+    </footer>
+
+    <!-- Custom Modal/Popup -->
+    <div id="customModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div class="relative bg-gradient-to-br from-slate-800 to-blue-900 rounded-3xl p-8 max-w-md w-full shadow-2xl border border-white/10 text-center transform scale-95 opacity-0 transition-all duration-300" id="modalContent">
+            <div id="modalIcon" class="text-6xl mb-4">✨</div>
+            <h3 id="modalTitle" class="font-display text-2xl font-bold mb-2">Hasil Racikan</h3>
+            <p id="modalDesc" class="text-blue-200 text-sm mb-6">Deskripsi hasil...</p>
+            <button onclick="closeModal()" class="bg-white/10 hover:bg-white/20 text-white px-6 py-2 rounded-full font-semibold transition-colors">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- Feature 1: Mixer Logic ---
+        const sliderOil = document.getElementById('sliderOil');
+        const sliderAlcohol = document.getElementById('sliderAlcohol');
+        const sliderWater = document.getElementById('sliderWater');
+        const liquidVisual = document.getElementById('liquidVisual');
+
+        function updateMixture() {
+            let oil = parseInt(sliderOil.value);
+            let alcohol = parseInt(sliderAlcohol.value);
+            let water = parseInt(sliderWater.value);
+
+            document.getElementById('valOil').innerText = oil;
+            document.getElementById('valAlcohol').innerText = alcohol;
+            document.getElementById('valWater').innerText = water;
+
+            let mixColor;
+            if (oil > alcohol) {
+                mixColor = "linear-gradient(to top, #fbbf24, #fde68a)"; // Oily yellow
+            } else if (alcohol > 40) {
+                mixColor = "linear-gradient(to top, #3b82f6, #93c5fd)"; // Alcohol blue
+            } else {
+                mixColor = "linear-gradient(to top, #0ea5e9, #e0f2fe)"; // Watery light
+            }
+
+            liquidVisual.style.background = mixColor;
+            liquidVisual.style.height = Math.min(90, (oil + alcohol)) + '%';
+        }
+
+        function mixPerfume() {
+            let oil = parseInt(sliderOil.value);
+            let alcohol = parseInt(sliderAlcohol.value);
+            
+            let modalIcon, modalTitle, modalDesc;
+
+            if (alcohol < oil) {
+                modalIcon = "⚠️";
+                modalTitle = "Peringatan: Emulsi Pecah!";
+                modalDesc = "Konsentrasi Bibit Wangi terlalu tinggi. Minyak tidak dapat terdispersi dengan baik. Hasil: Lapisan minyak mengambang, parfum tidak stabil.";
+                liquidVisual.style.background = "linear-gradient(to top, #ef4444, #fca5a5)";
+            } else {
+                modalIcon = "✨";
+                modalTitle = "Koloid Parfum Sempurna!";
+                modalDesc = "Selamat! Proporsi pelarut cukup untuk membentuk emulsi stabil. Partikel minyak wangi tersebar merata. Wangimu siap disemprotkan!";
+            }
+
+            liquidVisual.classList.add('shake');
+            setTimeout(() => {
+                liquidVisual.classList.remove('shake');
+                showModal(modalIcon, modalTitle, modalDesc);
+            }, 600);
+        }
+
+        // --- Feature 2: Tyndall Effect ---
+        let flashOn = false;
+        function toggleFlashlight() {
+            const beam = document.getElementById('beamLine');
+            const btn = document.getElementById('flashBtn');
+            const text = document.getElementById('tyndallText');
+            
+            flashOn = !flashOn;
+            
+            if(flashOn) {
+                beam.classList.add('beam-active');
+                btn.textContent = "Matikan Senter";
+                btn.classList.add('bg-yellow-500', 'text-black');
+                text.innerHTML = "Lihat! Jejak cahaya terlihat menerawang di dalam botol. Ini bukti parfum adalah koloid!";
+            } else {
+                beam.classList.remove('beam-active');
+                btn.textContent = "Nyalakan Senter";
+                btn.classList.remove('bg-yellow-500', 'text-black');
+                text.innerHTML = "Klik tombol untuk menyinari parfum dalam ruangan gelap.";
+            }
+        }
+
+        // --- Feature 3: Skin Checker ---
+        function checkSkin(type) {
+            // Reset active state
+            document.querySelectorAll('.select-card').forEach(c => c.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            const resultBox = document.getElementById('skinResult');
+            const duration = document.getElementById('skinDuration');
+            const tip = document.getElementById('skinTip');
+
+            resultBox.classList.remove('hidden');
+            resultBox.classList.add('fade-in'); // Re-trigger animation
+            resultBox.style.opacity = 0;
+            setTimeout(() => resultBox.style.opacity = 1, 10);
+
+            if(type === 'kering') {
+                duration.innerText = "2 - 3 Jam";
+                tip.innerText = "Kulit kering menyerap minyak parfum lebih cepat. 💡 Tips: Gunakan pelembap dulu agar partikel koloid parfum tertahan lebih lama di permukaan kulit!";
+            } else if (type === 'berminyak') {
+                duration.innerText = "5 - 7 Jam";
+                tip.innerText = "Kulit berminyak memiliki lapisan lemak alami yang 'menahan' molekul wangi. 💡 Tips: Tidak perlu pelembab berlebih, cukup bersihkan wajah sebelum semprot.";
+            } else {
+                duration.innerText = "3 - 5 Jam";
+                tip.innerText = "Kulit normal adalah kanvas terbaik untuk parfum. 💡 Tips: Semprot di titik nadi (leher, pergelangan tangan) untuk difusi wangi optimal.";
+            }
+        }
+
+        // --- Feature 4: Distance Guide ---
+        function updateDistance() {
+            const dist = parseInt(document.getElementById('distanceSlider').value);
+            document.getElementById('distVal').innerText = dist;
+            
+            const resultBox = document.getElementById('distResult');
+            const status = document.getElementById('distStatus');
+            const desc = document.getElementById('distDesc');
+
+            resultBox.classList.remove('hidden');
+            resultBox.classList.add('fade-in');
+            resultBox.style.opacity = 0;
+            setTimeout(() => resultBox.style.opacity = 1, 10);
+
+            if(dist < 10) {
+                status.innerText = "⚠️ Terlalu Dekat!";
+                status.className = "font-bold text-lg text-red-400";
+                desc.innerText = "Parfum menggumpal di satu titik. Aerosol tidak menyebar. Mubazir!";
+            } else if (dist >= 10 && dist <= 20) {
+                status.innerText = "✅ Jarak Ideal!";
+                status.className = "font-bold text-lg text-green-400";
+                desc.innerText = "Partikel koloid menyebar rata (Aerosol Optimal). Wangi merata dan tahan lama.";
+            } else {
+                status.innerText = "💨 Terlalu Jauh";
+                status.className = "font-bold text-lg text-yellow-400";
+                desc.innerText = "Partikel jatuh ke lantai sebelum menyentuh pakaian. Kurang efektif.";
+            }
+        }
+
+        // --- Feature 5: Storage Safety ---
+        function checkStorage(loc) {
+            document.querySelectorAll('.select-card').forEach(c => c.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            const resultBox = document.getElementById('storageResult');
+            const warning = document.getElementById('storageWarning');
+            
+            resultBox.classList.remove('hidden');
+            resultBox.classList.remove('bg-green-900/30', 'border-green-500/50');
+            resultBox.classList.add('bg-red-900/30', 'border-red-500/50');
+            resultBox.classList.add('fade-in');
+            resultBox.style.opacity = 0;
+            setTimeout(() => resultBox.style.opacity = 1, 10);
+
+            if(loc === 'mobil') {
+                warning.innerText = "🛑 Bahaya! Suhu panas di mobil bisa menyebabkan Koagulasi (penggumpalan) pada koloid parfum. Struktur emulsi rusak, wangi berubah apek!";
+            } else if (loc === 'kamar') {
+                warning.innerText = "⚠️ Kurang Tepat. Kelembaban tinggi di kamar mandi bisa memicu kontaminasi air dan perubahan konsentrasi larutan.";
+            } else {
+                resultBox.classList.remove('bg-red-900/30', 'border-red-500/50');
+                resultBox.classList.add('bg-green-900/30', 'border-green-500/50');
+                warning.innerText = "✅ Sempurna! Suhu sejuk dan gelap menjaga stabilitas partikel koloid. Parfum awet bertahun-tahun.";
+            }
+        }
+
+        // --- Modal Logic ---
+        function showModal(icon, title, desc) {
+            const modal = document.getElementById('customModal');
+            const content = document.getElementById('modalContent');
+            
+            document.getElementById('modalIcon').innerText = icon;
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalDesc').innerText = desc;
+            
+            modal.classList.remove('hidden');
+            void modal.offsetWidth; 
+            content.classList.remove('scale-95', 'opacity-0');
+            content.classList.add('scale-100', 'opacity-100');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('customModal');
+            const content = document.getElementById('modalContent');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        // Init
+        updateMixture();
+    </script>
+</body>
+  </html>
